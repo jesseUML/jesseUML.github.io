@@ -17,7 +17,9 @@
   .eye{transform-box:fill-box;transform-origin:center;
         animation:blink 4.2s infinite}
   .led{animation:led 1.6s ease-in-out infinite}
-  .shine{animation:shine 3.4s ease-in-out infinite}
+  /* Hidden by default: the glint only shows mid-animation. Without this, the
+     reduced-motion rule below leaves it at full opacity as a white block. */
+  .shine{opacity:0;animation:shine 3.4s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
   @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
   @keyframes led{0%,100%{opacity:1}50%{opacity:.35}}
