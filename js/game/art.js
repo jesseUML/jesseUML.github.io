@@ -26,6 +26,7 @@
 // =============================================================================
 import {roomWidth,BENCH_SLOTS,GALLERY,galleryFrames,isCompleted} from './rooms.js';
 import {projects} from '../data/projects.js';
+import {quotes} from '../data/quotes.js';
 // Walls and floors are painted wide enough for the widest room.
 const PAINT_W=Math.max(...['lobby','workshop','gallery'].map(roomWidth))+60;
 const TAU=Math.PI*2;
@@ -49,7 +50,6 @@ function seeded(i){let x=Math.sin(i*117.713+85.31)*12345.438;return x-Math.floor
 // project's displaySrc in js/data/projects.js (see projectImage below).
 const DISPLAY_ASSETS={};
 for(const [key,src] of Object.entries({
-  fishiesFinal:'./assets/images/projects/team-fishies-final-time.webp',
   // CC0 stock photos from Wikimedia Commons; credits in README.
   stockRp2350:'./assets/images/decor/stock-rp2350-macro.webp',
   stockMemory:'./assets/images/decor/stock-memory-chips.webp'
@@ -179,21 +179,57 @@ function stickyNote(c,x,y,color,lines,angle){
   c.restore();
 }
 function pushPin(c,x,y,color){r(c,x-1,y+2,3,4,'#00000055');c.beginPath();c.arc(x,y,3.5,0,TAU);c.fillStyle=color;c.fill();r(c,x-1,y-2,2,2,'#ffffff88')}
-// Lobby corkboard: a polaroid of the team in front of their final time, plus
-// sticky notes with Jesse's own catchphrases. Decorative, not interactive.
-function corkboard(c,x,y){
+// Word-wraps a quote to fit the index card, shrinking the font until it fits.
+// Measuring text is slow, so each quote is laid out once and cached.
+const QUOTE_CARD={w:136,h:196,textW:120,textH:146};
+const quoteLayouts=[];
+function quoteLayout(c,i){
+  if(quoteLayouts[i])return quoteLayouts[i];
+  const words=quotes[i].text.split(' ');
+  let layout;
+  for(const size of [11,10,9,8]){
+    c.font=`${size}px Georgia,serif`;
+    const lines=[];let lineText='';
+    for(const word of words){
+      const next=lineText?`${lineText} ${word}`:word;
+      if(lineText&&c.measureText(next).width>QUOTE_CARD.textW){lines.push(lineText);lineText=word}else lineText=next;
+    }
+    lines.push(lineText);
+    layout={size,lead:Math.round(size*1.25),lines};
+    if(lines.length*layout.lead<=QUOTE_CARD.textH)break;
+  }
+  return quoteLayouts[i]=layout;
+}
+// Lobby corkboard: an index card that cycles through the quotes in
+// js/data/quotes.js, plus sticky notes with Jesse's own catchphrases.
+// Decorative, not interactive.
+const QUOTE_SECONDS=9, QUOTE_FADE=.6;
+function corkboard(c,x,y,time){
   const w=290,h=240;
   box(c,x,y,w,h,'#7a5a44','#4a3529',6);
   r(c,x+8,y+8,w-16,h-16,'#b08a5e');
   for(let i=0;i<220;i++){const dx=seeded(i+901)*(w-20),dy=seeded(i+1301)*(h-20);r(c,x+10+dx,y+10+dy,2,2,i%3?'#9a7650':'#c49d6e')}
-  // Polaroid, tilted slightly. The photo box is 3:4 like the source image;
-  // a light zoom toward the top trims empty carpet so the team reads larger.
+  // Index card, tilted slightly: a red header rule, faint blue lines, and the
+  // current quote. The text fades out and back in when the quote changes.
+  const {w:cw,h:ch}=QUOTE_CARD;
   c.save();c.translate(x+84,y+120);c.rotate(-.04);
-  r(c,-64,-96,132,196,'#00000040');
-  box(c,-66,-98,132,196,'#f4efe4','#d8d0c0',1);
-  r(c,-60,-92,120,160,'#1a2230');
-  drawImageCover(c,DISPLAY_ASSETS.fishiesFinal,-60,-92,120,160,.2,1.2);
-  txt(c,'our final time',0,88,12,'#4a4038','center','serif');
+  r(c,-cw/2+2,-ch/2+2,cw,ch,'#00000040');
+  box(c,-cw/2,-ch/2,cw,ch,'#f4efe4','#d8d0c0',1);
+  r(c,-cw/2+4,-ch/2+22,cw-8,1,'#d9534f');
+  for(let ly=-ch/2+36;ly<ch/2-6;ly+=12)r(c,-cw/2+4,ly,cw-8,1,'#bcd0e033');
+  if(quotes.length){
+    // time is 0 under reduced motion, so the rotation runs on the page clock;
+    // reduced motion still changes quotes, just without the fade.
+    const now=performance.now()/1000;
+    const slot=Math.floor(now/QUOTE_SECONDS), into=now-slot*QUOTE_SECONDS;
+    const i=slot%quotes.length, q=quotes[i], L=quoteLayout(c,i);
+    c.globalAlpha=time?Math.max(0,Math.min(1,into/QUOTE_FADE,(QUOTE_SECONDS-into)/QUOTE_FADE)):1;
+    // Centre the block in the space between the header rule and the author.
+    const top=-ch/2+30+Math.max(0,(QUOTE_CARD.textH-L.lines.length*L.lead)/2)+L.size;
+    L.lines.forEach((line,n)=>txt(c,line,0,top+n*L.lead,L.size,'#3a3226','center','serif'));
+    txt(c,`— ${q.author}`,0,ch/2-12,9,'#6b5a48','center','serif');
+    c.globalAlpha=1;
+  }
   c.restore();
   pushPin(c,x+82,y+26,'#d9534f');
   stickyNote(c,x+196,y+62,'#f0d98a',['JUST KEEP','SWITCHING'],.05);
@@ -395,7 +431,7 @@ function drawGallery(c,time){
 // Lobby: workshop door, corkboard over the sofa, window and studio sign,
 // "Hello there" (about), the clock display, résumé desk, gallery sign, and
 // gallery door.
-function drawLobby(c,time,camera){ wall(c,'lobby'); floor(c,'lobby'); rug(c,847,559,360,90); skyWindow(c,515,105,420,263,'lobby',time,camera); ceilingLights(c,[[345,110,.65],[1150,122,.8],[1445,105,.6]],time); corkboard(c,200,150); lobbyDisplay(c,985,190,time); box(c,520,70,405,42,'#292a37','#c6a67f',4); txt(c,"JESSE'S STUDIO",721,98,27,'#f4d7ac','center'); box(c,562,410,198,80,'#363b46','#d2b48a',5); txt(c,'HELLO THERE!',661,440,17,'#efd7b4','center'); txt(c,'PRESS E TO SAY HI',661,463,10,'#b8cbc5','center'); bench(c,1040,467,293); box(c,1117,425,115,40,'#dfc08d','#51404a',4); txt(c,'RESUME',1176,451,19,'#2c3442','center'); r(c,1079,484,218,55,'#382f36'); r(c,1114,502,149,8,'#d6a46f'); box(c,345,452,150,57,'#866762','#d7ae9c',5); box(c,354,461,64,39,'#9b796f','#bfa59a',2); box(c,422,461,64,39,'#947168','#bfa59a',2); box(c,335,494,170,41,'#7c5752','#ddad85',5); box(c,349,499,142,27,'#9d7568','#c9997d',3); line(c,420,500,420,525,'#79564f',2); r(c,327,478,22,57,'#714e4b'); r(c,491,478,22,57,'#714e4b'); r(c,362,534,12,12,'#443740'); r(c,466,534,12,12,'#443740'); box(c,1358,270,208,169,'#222f37','#b39b82',6); stockPhoto(c,DISPLAY_ASSETS.stockRp2350,1372,286,86,64); stockPhoto(c,DISPLAY_ASSETS.stockMemory,1466,286,86,64); txt(c,'THIS WAY',1462,382,12,'#a6c8bb','center'); txt(c,'THE GALLERY  →',1462,410,15,'#dca873','center'); door(c,104,494,'WORKSHOP'); door(c,1640,494,'GALLERY'); plant(c,942,546,.9); plant(c,1289,548,.75); plant(c,270,548,.73); }
+function drawLobby(c,time,camera){ wall(c,'lobby'); floor(c,'lobby'); rug(c,847,559,360,90); skyWindow(c,515,105,420,263,'lobby',time,camera); ceilingLights(c,[[345,110,.65],[1150,122,.8],[1445,105,.6]],time); corkboard(c,200,150,time); lobbyDisplay(c,985,190,time); box(c,520,70,405,42,'#292a37','#c6a67f',4); txt(c,"JESSE'S STUDIO",721,98,27,'#f4d7ac','center'); box(c,562,410,198,80,'#363b46','#d2b48a',5); txt(c,'HELLO THERE!',661,440,17,'#efd7b4','center'); txt(c,'PRESS E TO SAY HI',661,463,10,'#b8cbc5','center'); bench(c,1040,467,293); box(c,1117,425,115,40,'#dfc08d','#51404a',4); txt(c,'RESUME',1176,451,19,'#2c3442','center'); r(c,1079,484,218,55,'#382f36'); r(c,1114,502,149,8,'#d6a46f'); box(c,345,452,150,57,'#866762','#d7ae9c',5); box(c,354,461,64,39,'#9b796f','#bfa59a',2); box(c,422,461,64,39,'#947168','#bfa59a',2); box(c,335,494,170,41,'#7c5752','#ddad85',5); box(c,349,499,142,27,'#9d7568','#c9997d',3); line(c,420,500,420,525,'#79564f',2); r(c,327,478,22,57,'#714e4b'); r(c,491,478,22,57,'#714e4b'); r(c,362,534,12,12,'#443740'); r(c,466,534,12,12,'#443740'); box(c,1358,270,208,169,'#222f37','#b39b82',6); stockPhoto(c,DISPLAY_ASSETS.stockRp2350,1372,286,86,64); stockPhoto(c,DISPLAY_ASSETS.stockMemory,1466,286,86,64); txt(c,'THIS WAY',1462,382,12,'#a6c8bb','center'); txt(c,'THE GALLERY  →',1462,410,15,'#dca873','center'); door(c,104,494,'WORKSHOP'); door(c,1640,494,'GALLERY'); plant(c,942,546,.9); plant(c,1289,548,.75); plant(c,270,548,.73); }
 function shelves(c,x0,x1){ for(const yy of [218,306]){r(c,x0,yy,x1-x0,10,'#795b4d');r(c,x0,yy+11,x1-x0,4,'#302e38')} const top=Math.floor((x1-x0-30)/60); for(let i=0;i<top;i++){const xx=x0+15+i*60;const color=['#758d87','#5f7977','#956f62','#455965'][i%4];box(c,xx,183+(i%3)*3,44,34,color,'#2d383c',3);r(c,xx+8,201,28,3,'#e8c89b')} const low=Math.floor((x1-x0-30)/126); for(let i=0;i<low;i++){const xx=x0+30+i*126;box(c,xx,265,84,41,i%2?'#3c5e60':'#4e5756','#a18e7e',3);r(c,xx+15,278,54,6,'#aa9b84')} }
 // The STM32 LED business card propped on a stand and tethered to the laptop,
 // running an animation on its 8×8 matrix as if mid-firmware-flash.
