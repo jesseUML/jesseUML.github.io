@@ -105,6 +105,18 @@ export const projects = [
     github: 'https://github.com/jesseUML/jesseUML.github.io/tree/main/tune-lab'
   },
   {
+    id: 'datamon',
+    title: 'DataMon',
+    code: 'EXHIBIT 04 / HACKACHUSETTS',
+    status: 'completed', wallTitle: 'DATAMON',
+    displaySrc: './assets/images/projects/datamon-logo.svg',
+    summary: 'A pre-training quality gate for robot demonstration data, built at Hackachusetts 2026.',
+    description: 'DataMon checks robot demonstration episodes as they are collected, so an operator can redo a bad take before it reaches a training run. It flags dropped, duplicate, and out-of-order frames, timing drift, flatlined or clipped channels, and vague task labels, then gives each episode an explainable 0–100 score and routes it to clean, review, or quarantine. A Streamlit dashboard handles uploads, replay, and an operator review queue, tested against BridgeData V2 and DROID-100 episodes.',
+    lessons: 'Catching data problems at collection time is far cheaper than finding them after training. Every score needs a reason an operator can act on, and detector thresholds only mean something once they are calibrated per robot.',
+    tags: ['Python', 'Streamlit', 'Robotics', 'Data Quality', 'Hackathon'],
+    github: 'https://github.com/AZALAH/HackachusettsR3'
+  },
+  {
     id: 'nfc-card',
     title: 'NFC Business Card V2.01',
     code: 'BENCH 01 / IN PROGRESS',
