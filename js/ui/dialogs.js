@@ -75,7 +75,7 @@ export function initDialogs(onProjectOpen){
     if(list.open)list.close();dialog.showModal();
   }
   function openProject(id){const p=projects.find(x=>x.id===id);if(!p)return;
-    initialize({title:p.title,summary:p.summary,eyebrow:p.code,paragraphs:[p.description,`What I learned: ${p.lessons}`],tags:p.tags,art:p.displaySrc?`<img class="modal-hero" src="${p.displaySrc}" alt="${p.title} preview">`:artFor(p),photos:p.photos || [],links:[{name:'VIEW SOURCE ↗',url:p.github}]});onProjectOpen(p);
+    initialize({title:p.title,summary:p.summary,eyebrow:p.code,paragraphs:[p.description,`What I learned: ${p.lessons}`],tags:p.tags,art:p.displaySrc?`<img class="modal-hero" src="${p.displaySrc}" alt="${p.title} preview">`:artFor(p),photos:p.photos || [],links:[{name:'LAUNCH DEMO ↗',url:p.demo},{name:'VIEW SOURCE ↗',url:p.github}]});onProjectOpen(p);
   }
   function openInfo(item){
     if(item.type==='project')return openProject(item.projectId);

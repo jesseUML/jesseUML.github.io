@@ -73,6 +73,38 @@ export const projects = [
     github: 'https://github.com/NeilPraj/TeamFishy'
   },
   {
+    id: 'tune-lab',
+    title: 'Tune Lab',
+    code: 'EXHIBIT 03 / REV 0.2',
+    status: 'completed',
+    wallTitle: 'TUNE LAB',
+    displaySrc: './assets/images/projects/tune-lab.webp',
+
+    summary: 'Black-box system identification and mathematical optimization of a vehicle simulation.',
+
+    description: 'An experimental tool that uses empirical measurements, regression analysis, and inverse mathematical modeling to characterize undocumented vehicle tuning algorithms.',
+
+    lessons: 'Controlled experimentation, parameter isolation, nonlinear curve fitting, model validation, and the limitations of empirical models.',
+
+    tags: [
+        'Python',
+        'JavaScript',
+        'Data Analysis',
+        'Reverse Engineering',
+        'Numerical Methods'
+    ],
+
+    photos: [
+        {
+            src: './assets/images/projects/tune-lab.webp',
+            caption: 'Interactive parameter estimation tool'
+        }
+    ],
+
+    demo: '/tune-lab/',
+    github: 'https://github.com/jesseUML/jesseUML.github.io/tree/main/tune-lab'
+  },
+  {
     id: 'nfc-card',
     title: 'NFC Business Card V2.01',
     code: 'BENCH 01 / IN PROGRESS',
