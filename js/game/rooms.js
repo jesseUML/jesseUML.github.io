@@ -47,10 +47,7 @@ export const BENCH_SLOTS={
 // Gallery: completed projects hang left to right in projects.js order.
 export const GALLERY={start:496,step:516,frameW:305,frameH:239,frameY:215};
 export const galleryFrames=projects.filter(isCompleted).map((p,i)=>({project:p,x:GALLERY.start+i*GALLERY.step,cx:GALLERY.start+i*GALLERY.step+152}));
-const framesEnd=galleryFrames.length?galleryFrames.at(-1).x+GALLERY.frameW:GALLERY.start;
-// The Team Fishies giant-check photo hangs after the last frame once that project is in the gallery.
-export const checkPhoto=galleryFrames.some(f=>f.project.id==='team-fishies')?{x:framesEnd+75,w:246,h:214}:null;
-const galleryEnd=checkPhoto?checkPhoto.x+checkPhoto.w:framesEnd;
+const galleryEnd=galleryFrames.length?galleryFrames.at(-1).x+GALLERY.frameW:GALLERY.start;
 
 const ROOM_W={workshop:2650,gallery:Math.max(WORLD_W,galleryEnd+112)};
 export const roomWidth=room=>ROOM_W[room] ?? WORLD_W;
@@ -60,7 +57,6 @@ const wipObjects=projects.filter(p=>!isCompleted(p)&&BENCH_SLOTS[p.id]).map(p=>{
   return {id:p.id,type:'project',x:s.x+s.w/2,y:452,projectId:p.id,label:p.title.toUpperCase().replace(/ V\d.*$/,''),hint:'WORK IN PROGRESS',markerY:s.markerY,labelY:s.labelY};
 });
 const galleryObjects=galleryFrames.map((f,i)=>({id:f.project.id,type:'project',x:f.cx,y:360,projectId:f.project.id,label:f.project.wallTitle ?? f.project.title.toUpperCase(),hint:`FINISHED / EXHIBIT ${String(i+1).padStart(2,'0')}`,markerY:206,labelY:460}));
-if(checkPhoto)galleryObjects.push({id:'smta-photo',type:'project',x:checkPhoto.x+checkPhoto.w/2,y:370,projectId:'team-fishies',label:'THE GIANT CHECK',hint:'ROUND 3 / FIRST PLACE',markerY:216,labelY:460});
 
 // Interactive things in each room. The engine shows a sparkle over each one
 // and reacts when the visitor walks up and presses E, or clicks it.

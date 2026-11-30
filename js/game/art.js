@@ -24,7 +24,7 @@
 // Where things are placed is mostly decided in js/game/rooms.js; this file
 // only decides how they look.
 // =============================================================================
-import {roomWidth,BENCH_SLOTS,GALLERY,galleryFrames,checkPhoto,isCompleted} from './rooms.js';
+import {roomWidth,BENCH_SLOTS,GALLERY,galleryFrames,isCompleted} from './rooms.js';
 import {projects} from '../data/projects.js';
 // Walls and floors are painted wide enough for the widest room.
 const PAINT_W=Math.max(...['lobby','workshop','gallery'].map(roomWidth))+60;
@@ -49,7 +49,6 @@ function seeded(i){let x=Math.sin(i*117.713+85.31)*12345.438;return x-Math.floor
 // project's displaySrc in js/data/projects.js (see projectImage below).
 const DISPLAY_ASSETS={};
 for(const [key,src] of Object.entries({
-  fishiesCheck:'./assets/images/projects/team-fishies-mentor-giant-check.webp',
   fishiesFinal:'./assets/images/projects/team-fishies-final-time.webp',
   // CC0 stock photos from Wikimedia Commons; credits in README.
   stockRp2350:'./assets/images/decor/stock-rp2350-macro.webp',
@@ -391,7 +390,6 @@ function drawGallery(c,time){
     r(c,f.cx-50,186,100,7,'#9b816b');radial(c,f.cx,285,160,160,'#ffbf79',.10);
     pedestal(c,f.cx,485,246);r(c,f.cx-62,486,124,7,'#d49f68');
   }
-  if(checkPhoto){const cx=checkPhoto.x+checkPhoto.w/2;r(c,cx-50,206,100,7,'#9b816b');radial(c,cx,300,140,140,'#ffbf79',.09);displayFrame(c,checkPhoto.x,225,checkPhoto.w,checkPhoto.h,DISPLAY_ASSETS.fishiesCheck,'ROUND 3 · 1ST PLACE')}
   door(c,111,494,'LOBBY'); plant(c,310,543,.8); plant(c,W-60,552,.75);
 }
 // Lobby: workshop door, corkboard over the sofa, window and studio sign,
